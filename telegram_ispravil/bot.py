@@ -600,12 +600,36 @@ async def back_to_main(callback_query: CallbackQuery):
 
 Привет, {first_name}! 👋
 
-<b>🎯 Выберите нужный раздел:</b>
+<b>🎯 Быстрый доступ:</b>
+• 🔍 Поиск заданий
+• 👤 Мой профиль  
+• 📋 Мои заказы
+• 📅 Напоминания
+• 🔔 Уведомления
+• ⚙️ Настройки
+
+<i>Используйте меню внизу для навигации</i>
     """
+    
+    # Используем InlineKeyboardMarkup для edit_text
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [
+            InlineKeyboardButton(text="🔍 Поиск заданий", callback_data="search_tasks"),
+            InlineKeyboardButton(text="👤 Мой профиль", callback_data="show_profile")
+        ],
+        [
+            InlineKeyboardButton(text="📋 Мои заказы", callback_data="show_orders"),
+            InlineKeyboardButton(text="📅 Напоминания", callback_data="show_reminders")
+        ],
+        [
+            InlineKeyboardButton(text="🔔 Уведомления", callback_data="show_notifications"),
+            InlineKeyboardButton(text="⚙️ Настройки", callback_data="show_settings")
+        ]
+    ])
     
     await callback_query.message.edit_text(
         text,
-        reply_markup=get_main_keyboard(user_type),
+        reply_markup=keyboard,
         parse_mode="HTML"
     )
 
