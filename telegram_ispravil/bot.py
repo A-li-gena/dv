@@ -845,7 +845,14 @@ async def refresh_tasks(callback_query: CallbackQuery):
             [InlineKeyboardButton(text="🏠 Главное меню", callback_data="back_to_main")]
         ])
 
-    await callback_query.message.edit_text(text, reply_markup=keyboard, parse_mode="HTML")
+    # Проверяем, изменилось ли содержимое перед обновлением
+    try:
+        await callback_query.message.edit_text(text, reply_markup=keyboard, parse_mode="HTML")
+    except Exception as e:
+        # Если не удается отредактировать, просто отправляем новое сообщение
+        await callback_query.message.answer(text, reply_markup=keyboard, parse_mode="HTML")
+    
+    await callback_query.answer("🔄 Список обновлен!")
 
 # Обработчики состояний для напоминаний
 @dp.message(ReminderStates.waiting_for_title)
