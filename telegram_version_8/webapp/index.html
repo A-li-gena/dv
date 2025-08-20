@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoveSPB - Работа в СПб</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Главное меню -->
+        <div class="container" id="main-menu">
+            <div class="header">
+                <h1>🎯 MoveSPB</h1>
+                <p class="subtitle">Работа грузчиком в Санкт-Петербурге</p>
+            </div>
+
+            <div class="menu-grid">
+                <button class="menu-button" onclick="showTasks()">
+                    <div class="button-icon">🔍</div>
+                    <div class="button-text">Поиск заданий</div>
+                </button>
+
+                <button class="menu-button" onclick="showProfile()">
+                    <div class="button-icon">👤</div>
+                    <div class="button-text">Мой профиль</div>
+                </button>
+
+                <button class="menu-button" onclick="showOrders()">
+                    <div class="button-icon">📋</div>
+                    <div class="button-text">Мои заказы</div>
+                </button>
+
+                <button class="menu-button" onclick="showNotifications()">
+                    <div class="button-icon">🔔</div>
+                    <div class="button-text">Уведомления</div>
+                </button>
+
+                <button class="menu-button" onclick="showSettings()">
+                    <div class="button-icon">⚙️</div>
+                    <div class="button-text">Настройки</div>
+                </button>
+
+                <button class="menu-button" onclick="showSupport()">
+                    <div class="button-icon">💬</div>
+                    <div class="button-text">Поддержка</div>
+                </button>
+            </div>
+
+            <div class="bottom-nav">
+                <button onclick="switchToBot()" class="switch-button">
+                    🤖 Перейти в Telegram бота
+                </button>
+            </div>
+        </div>
+
+        <!-- Поиск заданий -->
+        <div class="container hidden" id="tasks-section">
+            <div class="header">
+                <button class="back-button" onclick="showMainMenu()">← Назад</button>
+                <h2>🔍 Поиск заданий</h2>
+            </div>
+
+            <div class="filters">
+                <select class="filter-select" id="metro-filter">
+                    <option value="">Все станции метро</option>
+                    <option value="admiralteyskaya">Адмиралтейская</option>
+                    <option value="chernaya-rechka">Чёрная речка</option>
+                    <option value="gorny-institut">Горный институт</option>
+                    <!-- Добавлены исправления из задачи 19, 20 -->
+                </select>
+
+                <select class="filter-select" id="price-filter">
+                    <option value="">Любая оплата</option>
+                    <option value="2000">От 2000₽</option>
+                    <option value="5000">От 5000₽</option>
+                    <option value="10000">От 10000₽</option>
+                </select>
+            </div>
+
+            <div id="tasks-list" class="tasks-list">
+                <!-- Здесь будут задания -->
+            </div>
+        </div>
+
+        <!-- Профиль -->
+        <div class="container hidden" id="profile-section">
+            <div class="header">
+                <button class="back-button" onclick="showMainMenu()">← Назад</button>
+                <h2>👤 Мой профиль</h2>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-photo">
+                    <div class="photo-placeholder">📷</div>
+                </div>
+                <div class="profile-info">
+                    <h3 id="user-name">Загрузка...</h3>
+                    <p id="user-role">Роль не указана</p>
+                    <div class="rating">
+                        <span>⭐ 4.8</span>
+                        <span>📊 12 заданий</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-stats">
+                <div class="stat-item">
+                    <div class="stat-number">12</div>
+                    <div class="stat-label">Выполнено</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">4.8</div>
+                    <div class="stat-label">Рейтинг</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">89%</div>
+                    <div class="stat-label">Надёжность</div>
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <button class="action-button" onclick="editProfile()">
+                    ✏️ Редактировать профиль
+                </button>
+                <button class="action-button" onclick="showStatistics()">
+                    📈 Подробная статистика
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
