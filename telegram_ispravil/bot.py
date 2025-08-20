@@ -1119,6 +1119,15 @@ async def privacy_settings(callback_query: CallbackQuery):
     
     await callback_query.message.edit_text(text, reply_markup=keyboard, parse_mode="HTML")
 
+# Заглушки для остальных функций профиля
+@dp.callback_query(F.data == "edit_profile")
+async def edit_profile(callback_query: CallbackQuery):
+    await callback_query.answer("✏️ Редактирование профиля - в разработке")
+
+@dp.callback_query(F.data == "profile_stats")
+async def profile_stats(callback_query: CallbackQuery):
+    await callback_query.answer("📊 Детальная статистика - в разработке")
+
 # Обработчики напоминаний
 @dp.callback_query(F.data == "create_reminder")
 async def create_reminder(callback_query: CallbackQuery, state: FSMContext):
