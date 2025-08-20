@@ -301,9 +301,38 @@ class Database:
             """, (user_id,))
             return await cursor.fetchall()
 
-    async def delete_reminder(self, reminder_id, user_id):
+    async def get_user_roles(self, user_id):
+        """Получить роли пользователя"""
         async with aiosqlite.connect(self.db_path) as db:
-            await db.execute("DELETE FROM reminders WHERE id = ? AND user_id = ?", (reminder_id, user_id))
+            cursor = await db.execute("SELECT roles FROM users WHERE user_id = ?", (user_id,))
+            result = await cursor.fetchone()
+            if result and result[0]:
+                import json
+                try:
+                    return json.loads(result[0])
+                except:
+                    return []
+            return []
+
+    async def add_user_role(self, user_id, role):
+        """Добавить роль пользователю"""
+        roles = await self.get_user_roles(user_id)
+        if role not in roles:
+            roles.append(role)
+        await self.update_user_roles(user_id, roles)
+
+    async def remove_user_role(self, user_id, role):
+        """Удалить роль у пользователя"""
+        roles = await self.get_user_roles(user_id)
+        if role in roles:
+            roles.remove(role)
+        await self.update_user_roles(user_id, roles)
+
+    async def update_user_roles(self, user_id, roles):
+        """Обновить роли пользователя"""
+        import json
+        async with aiosqlite.connect(self.db_path) as db:
+            await db.execute("UPDATE users SET roles = ? WHERE user_id = ?", (json.dumps(roles), user_id))
             await db.commit()
 
 # Инициализация базы данных
