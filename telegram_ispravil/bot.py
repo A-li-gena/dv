@@ -887,7 +887,29 @@ async def notification_settings(callback_query: CallbackQuery):
 
 @dp.callback_query(F.data == "region_settings")
 async def region_settings(callback_query: CallbackQuery):
-    await callback_query.answer("🌍 Настройки региона - в разработке")
+    """Настройки региона"""
+    text = """
+🌍 <b>Настройки региона</b>
+
+<b>Текущий регион:</b> Санкт-Петербург
+
+<b>Доступные районы для поиска заданий:</b>
+• Центральный
+• Невский
+• Московский
+• Приморский
+• Василеостровский
+• Фрунзенский
+• Красносельский
+
+<i>Функция выбора районов в разработке</i>
+    """
+    
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🏠 Главное меню", callback_data="back_to_main")]
+    ])
+    
+    await callback_query.message.edit_text(text, reply_markup=keyboard, parse_mode="HTML")
 
 @dp.callback_query(F.data == "price_filters")
 async def price_filters(callback_query: CallbackQuery):
