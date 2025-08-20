@@ -913,7 +913,27 @@ async def region_settings(callback_query: CallbackQuery):
 
 @dp.callback_query(F.data == "price_filters")
 async def price_filters(callback_query: CallbackQuery):
-    await callback_query.answer("💰 Фильтры цен - в разработке")
+    """Фильтры цен"""
+    text = """
+💰 <b>Фильтры по цене</b>
+
+<b>Текущие настройки:</b>
+• Минимальная цена: не задана
+• Показывать все задания
+
+<b>Рекомендуемые фильтры:</b>
+• От 1000 ₽ - базовые задания
+• От 3000 ₽ - средние задания  
+• От 5000 ₽ - высокооплачиваемые
+
+<i>Настройка фильтров в разработке</i>
+    """
+    
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🏠 Главное меню", callback_data="back_to_main")]
+    ])
+    
+    await callback_query.message.edit_text(text, reply_markup=keyboard, parse_mode="HTML")
 
 def get_role_management_keyboard(user_roles=None):
     """Клавиатура управления ролями пользователя"""
