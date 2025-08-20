@@ -892,9 +892,118 @@ async def region_settings(callback_query: CallbackQuery):
 async def price_filters(callback_query: CallbackQuery):
     await callback_query.answer("💰 Фильтры цен - в разработке")
 
+def get_role_management_keyboard(user_roles=None):
+    """Клавиатура управления ролями пользователя"""
+    if user_roles is None:
+        user_roles = []
+    
+    available_roles = [
+        ("loader", "📦 Грузчик"),
+        ("driver", "🚛 Водитель"), 
+        ("rigger", "🏗️ Такелажник"),
+        ("assembler", "🔧 Сборщик мебели"),
+        ("cleaner", "🧽 Уборщик"),
+        ("electrician", "⚡ Электрик")
+    ]
+    
+    buttons = []
+    for role_code, role_name in available_roles:
+        if role_code in user_roles:
+            # Роль уже выбрана - кнопка для удаления
+            button_text = f"✅ {role_name}"
+            callback_data = f"remove_role_{role_code}"
+        else:
+            # Роль не выбрана - кнопка для добавления
+            button_text = f"⬜ {role_name}"
+            callback_data = f"add_role_{role_code}"
+        
+        buttons.append([InlineKeyboardButton(text=button_text, callback_data=callback_data)])
+    
+    # Кнопки управления
+    buttons.extend([
+        [InlineKeyboardButton(text="💾 Сохранить изменения", callback_data="save_roles")],
+        [InlineKeyboardButton(text="🔙 Назад к профилю", callback_data="show_profile")]
+    ])
+    
+    return InlineKeyboardMarkup(inline_keyboard=buttons)
+
+# Обработчики ролей
 @dp.callback_query(F.data == "my_roles")
-async def my_roles(callback_query: CallbackQuery):
-    await callback_query.answer("🎭 Управление ролями - в разработке")
+async def show_my_roles(callback_query: CallbackQuery):
+    """Показать и управлять ролями пользователя"""
+    user_id = callback_query.from_user.id
+    user_roles = await db.get_user_roles(user_id)
+    
+    roles_display = {
+        "loader": "📦 Грузчик",
+        "driver": "🚛 Водитель", 
+        "rigger": "🏗️ Такелажник",
+        "assembler": "🔧 Сборщик мебели",
+        "cleaner": "🧽 Уборщик",
+        "electrician": "⚡ Электрик"
+    }
+    
+    if user_roles:
+        current_roles = "\n".join([f"• {roles_display.get(role, role)}" for role in user_roles])
+    else:
+        current_roles = "Роли не выбраны"
+    
+    text = f"""
+🎭 <b>Мои роли</b>
+
+<b>Текущие роли:</b>
+{current_roles}
+
+<b>💡 Зачем нужны роли?</b>
+• Вы будете получать только подходящие задания
+• Заказчики смогут найти специалистов нужного профиля
+• Повышается качество подбора исполнителей
+
+Выберите роли ниже:
+    """
+    
+    await callback_query.message.edit_text(
+        text,
+        reply_markup=get_role_management_keyboard(user_roles),
+        parse_mode="HTML"
+    )
+
+@dp.callback_query(F.data.startswith("add_role_"))
+async def add_user_role(callback_query: CallbackQuery):
+    """Добавить роль пользователю"""
+    role = callback_query.data.split("_", 2)[2]
+    user_id = callback_query.from_user.id
+    
+    await db.add_user_role(user_id, role)
+    await callback_query.answer(f"✅ Роль добавлена")
+    
+    # Обновляем клавиатуру
+    user_roles = await db.get_user_roles(user_id)
+    await callback_query.message.edit_reply_markup(
+        reply_markup=get_role_management_keyboard(user_roles)
+    )
+
+@dp.callback_query(F.data.startswith("remove_role_"))
+async def remove_user_role(callback_query: CallbackQuery):
+    """Удалить роль у пользователя"""
+    role = callback_query.data.split("_", 2)[2]
+    user_id = callback_query.from_user.id
+    
+    await db.remove_user_role(user_id, role)
+    await callback_query.answer(f"❌ Роль удалена")
+    
+    # Обновляем клавиатуру
+    user_roles = await db.get_user_roles(user_id)
+    await callback_query.message.edit_reply_markup(
+        reply_markup=get_role_management_keyboard(user_roles)
+    )
+
+@dp.callback_query(F.data == "save_roles")
+async def save_roles(callback_query: CallbackQuery):
+    """Сохранить изменения ролей"""
+    await callback_query.answer("✅ Роли сохранены!")
+    # Возвращаемся к профилю
+    await show_profile_inline(callback_query)
 
 @dp.callback_query(F.data == "vacation_settings")
 async def vacation_settings(callback_query: CallbackQuery):
