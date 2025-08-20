@@ -1073,7 +1073,27 @@ async def vacation_settings(callback_query: CallbackQuery):
 
 @dp.callback_query(F.data == "contact_settings")
 async def contact_settings(callback_query: CallbackQuery):
-    await callback_query.answer("📱 Настройки контактов - в разработке")
+    """Настройки контактов"""
+    text = """
+📱 <b>Настройки контактов</b>
+
+<b>Ваши контакты:</b>
+• Telegram: активен
+• Телефон: не указан
+• Email: не указан
+
+<b>Настройки видимости:</b>
+• Показывать заказчикам: да
+• Показывать в профиле: да
+
+<i>Управление контактами в разработке</i>
+    """
+    
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🏠 Главное меню", callback_data="back_to_main")]
+    ])
+    
+    await callback_query.message.edit_text(text, reply_markup=keyboard, parse_mode="HTML")
 
 @dp.callback_query(F.data == "privacy_settings")
 async def privacy_settings(callback_query: CallbackQuery):
