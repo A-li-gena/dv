@@ -1050,7 +1050,26 @@ async def save_roles(callback_query: CallbackQuery):
 
 @dp.callback_query(F.data == "vacation_settings")
 async def vacation_settings(callback_query: CallbackQuery):
-    await callback_query.answer("🏖️ Настройки отпуска - в разработке")
+    """Настройки отпуска"""
+    text = """
+🏖️ <b>Настройки отпуска</b>
+
+<b>Текущий статус:</b> Активен
+
+<b>Что делает режим отпуска:</b>
+• Скрывает новые задания
+• Останавливает уведомления
+• Сохраняет ваш профиль
+• Можно включить/выключить в любое время
+
+<i>Управление отпуском в разработке</i>
+    """
+    
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🏠 Главное меню", callback_data="back_to_main")]
+    ])
+    
+    await callback_query.message.edit_text(text, reply_markup=keyboard, parse_mode="HTML")
 
 @dp.callback_query(F.data == "contact_settings")
 async def contact_settings(callback_query: CallbackQuery):
