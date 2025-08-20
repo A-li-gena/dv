@@ -867,6 +867,7 @@ async def show_tasks_inline(callback_query: CallbackQuery):
         ])
 
     await callback_query.message.edit_text(text, reply_markup=keyboard, parse_mode="HTML")
+# Обработчики настроек
 @dp.callback_query(F.data == "notification_settings")
 async def notification_settings(callback_query: CallbackQuery):
     """Настройки уведомлений"""
