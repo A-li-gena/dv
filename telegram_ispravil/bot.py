@@ -1097,7 +1097,27 @@ async def contact_settings(callback_query: CallbackQuery):
 
 @dp.callback_query(F.data == "privacy_settings")
 async def privacy_settings(callback_query: CallbackQuery):
-    await callback_query.answer("🔒 Настройки приватности - в разработке")
+    """Настройки приватности"""
+    text = """
+🔒 <b>Настройки приватности</b>
+
+<b>Видимость профиля:</b>
+• Показывать имя: да
+• Показывать рейтинг: да
+• Показывать статистику: да
+
+<b>Безопасность:</b>
+• Двухфакторная аутентификация: отключена
+• История входов: доступна
+
+<i>Настройки приватности в разработке</i>
+    """
+    
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🏠 Главное меню", callback_data="back_to_main")]
+    ])
+    
+    await callback_query.message.edit_text(text, reply_markup=keyboard, parse_mode="HTML")
 
 # Обработчики напоминаний
 @dp.callback_query(F.data == "create_reminder")
