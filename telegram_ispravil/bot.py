@@ -678,7 +678,166 @@ async def disable_all_notifications(callback_query: CallbackQuery):
     await db.update_user_notifications(user_id, False)
     await callback_query.answer("❌ Все уведомления отключены!")
 
-# Обработчики настроек
+# Обработчики inline-кнопок главного меню
+@dp.callback_query(F.data == "search_tasks")
+async def search_tasks_inline(callback_query: CallbackQuery):
+    """Поиск заданий через inline-кнопку"""
+    await show_tasks_inline(callback_query)
+
+@dp.callback_query(F.data == "show_profile")
+async def show_profile_inline(callback_query: CallbackQuery):
+    """Профиль через inline-кнопку"""
+    user_id = callback_query.from_user.id
+    user = await db.get_user(user_id)
+    
+    if user:
+        user_id, username, first_name, phone, reg_date, notifications, is_active, user_type, is_verified, completed_tasks, rating, vacation_start, vacation_end, roles = user
+        
+        vacation_status = ""
+        if vacation_start and vacation_end:
+            vacation_status = f"\n🏖️ <b>Отпуск:</b> {vacation_start} - {vacation_end}"
+        
+        verified_status = "✅ Проверенный исполнитель" if is_verified else f"⏳ До проверенного: {10 - completed_tasks} заданий"
+        
+        profile_text = f"""
+👤 <b>Мой профиль</b>
+
+<b>👨‍💼 Имя:</b> {first_name or 'Не указано'}
+<b>📱 Username:</b> @{username or 'Не указан'}
+<b>📞 Телефон:</b> {phone or 'Не указан'}
+<b>📅 Регистрация:</b> {reg_date[:10] if reg_date else 'Неизвестно'}
+<b>👤 Тип:</b> {user_type}
+<b>⭐ Статус:</b> {verified_status}
+<b>⭐ Рейтинг:</b> {rating:.1f}/5.0{vacation_status}
+
+<b>📊 Статистика:</b>
+• ✅ Выполнено заданий: {completed_tasks}
+• 🔔 Уведомления: {'✅ Включены' if notifications else '❌ Отключены'}
+• 🟢 Статус: {'🟢 Активен' if is_active else '🔴 Неактивен'}
+        """
+    else:
+        profile_text = "❌ Профиль не найден. Попробуйте начать сначала с /start"
+    
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [
+            InlineKeyboardButton(text="✏️ Редактировать", callback_data="edit_profile"),
+            InlineKeyboardButton(text="📊 Статистика", callback_data="profile_stats")
+        ],
+        [
+            InlineKeyboardButton(text="🎭 Роли", callback_data="my_roles"),
+            InlineKeyboardButton(text="🏖️ Отпуск", callback_data="vacation_settings")
+        ],
+        [
+            InlineKeyboardButton(text="🏠 Главное меню", callback_data="back_to_main")
+        ]
+    ])
+    
+    await callback_query.message.edit_text(profile_text, reply_markup=keyboard, parse_mode="HTML")
+
+@dp.callback_query(F.data == "show_orders")
+async def show_orders_inline(callback_query: CallbackQuery):
+    """Мои заказы через inline-кнопку"""
+    user_id = callback_query.from_user.id
+    responses = await db.get_user_responses(user_id)
+    
+    if not responses:
+        text = """
+📋 <b>Мои заказы</b>
+
+📭 У вас пока нет откликов на задания.
+
+Перейдите в раздел "🔍 Поиск заданий" чтобы найти подходящую работу!
+        """
+    else:
+        text = f"📋 <b>Мои заказы</b> ({len(responses)})\n\n"
+        
+        for i, response in enumerate(responses[:5], 1):
+            response_id, user_id, task_id, response_date, status, worker_notes, is_present, completed, rating_from_customer, rating_from_worker, title, price_worker, location = response
+            
+            status_emoji = {
+                'pending': '⏳',
+                'accepted': '✅',
+                'rejected': '❌',
+                'completed': '🎉'
+            }.get(status, '❓')
+            
+            date_str = response_date[:10] if response_date else 'Неизвестно'
+            price_display = price_worker if price_worker else 0
+            
+            text += f"<b>{i}. {title}</b>\n"
+            text += f"💰 {price_display:,} ₽ | 📍 {location}\n"
+            text += f"{status_emoji} Статус: {status}\n"
+            text += f"📅 Отклик: {date_str}\n\n"
+    
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🏠 Главное меню", callback_data="back_to_main")]
+    ])
+    
+    await callback_query.message.edit_text(text, reply_markup=keyboard, parse_mode="HTML")
+
+@dp.callback_query(F.data == "show_reminders")
+async def show_reminders_inline(callback_query: CallbackQuery):
+    """Напоминания через inline-кнопку"""
+    await show_user_reminders(callback_query)
+
+@dp.callback_query(F.data == "show_notifications")
+async def show_notifications_inline(callback_query: CallbackQuery):
+    """Уведомления через inline-кнопку"""
+    await notification_settings(callback_query)
+
+@dp.callback_query(F.data == "show_settings")
+async def show_settings_inline(callback_query: CallbackQuery):
+    """Настройки через inline-кнопку"""
+    text = """
+⚙️ <b>Настройки</b>
+
+Настройте бот под свои предпочтения:
+
+🔔 <b>Уведомления</b> - управление всеми типами уведомлений
+🌍 <b>Регион поиска</b> - выберите районы СПб для поиска  
+💰 <b>Фильтры цен</b> - минимальная стоимость заданий
+🎭 <b>Роли</b> - выберите ваши специализации
+📱 <b>Контакты</b> - управление контактной информацией
+🔒 <b>Приватность</b> - настройки видимости данных
+
+<b>⚡ Выберите раздел:</b>
+    """
+    
+    await callback_query.message.edit_text(text, reply_markup=get_settings_keyboard(), parse_mode="HTML")
+
+async def show_tasks_inline(callback_query: CallbackQuery):
+    """Показать задания через inline-кнопку"""
+    tasks = await db.get_tasks(limit=10)
+    
+    if not tasks:
+        text = "📭 <b>Заданий пока нет</b>\n\nПопробуйте обновить список позже."
+        keyboard = InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text="🔄 Обновить", callback_data="refresh_tasks")],
+            [InlineKeyboardButton(text="🏠 Главное меню", callback_data="back_to_main")]
+        ])
+    else:
+        text = f"🔍 <b>Доступные задания</b> ({len(tasks)})\n\n"
+        
+        for i, task in enumerate(tasks[:5], 1):
+            task_id, title, description, price_customer, price_worker, location, category = task[0:7]
+            display_price = price_worker or price_customer or 0
+            
+            text += f"<b>{i}. {title}</b>\n"
+            text += f"💰 <b>{display_price:,} ₽</b>\n"
+            text += f"📍 {location}\n"
+            text += f"🏷️ {category}\n"
+            
+            desc = description[:80] + "..." if len(description) > 80 else description
+            text += f"<i>{desc}</i>\n\n"
+            text += f"👆 /task_{task_id} для подробностей\n\n"
+            text += "─" * 30 + "\n\n"
+        
+        keyboard = InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text="🔄 Обновить", callback_data="refresh_tasks")],
+            [InlineKeyboardButton(text="🏠 Главное меню", callback_data="back_to_main")]
+        ])
+
+    await callback_query.message.edit_text(text, reply_markup=keyboard, parse_mode="HTML")
 @dp.callback_query(F.data == "notification_settings")
 async def notification_settings(callback_query: CallbackQuery):
     """Настройки уведомлений"""
